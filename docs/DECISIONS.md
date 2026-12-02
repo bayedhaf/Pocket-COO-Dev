@@ -123,3 +123,14 @@ simplest option, record it, continue".
     ledger and the debt stay consistent.
 36. **Delete my data** is available from the bot (/deletemydata, with a confirm button) and from
     Settings (type DELETE).
+
+## Testing and deployment
+
+37. **E2E runs against a production build** (`pnpm start` on port 3100) with the test database and
+    fake secrets; nothing talks to Telegram or Gemini. `PW_CHANNEL=chrome` optionally uses an
+    installed Chrome locally; CI uses Playwright's bundled Chromium.
+38. **Security headers** (frame denial, nosniff, no referrer, HSTS, permissions policy) are set for
+    every route in `next.config.ts`. `no-referrer` also keeps the magic-link token out of
+    Referer headers.
+39. **Webhook registration** is a script (`pnpm telegram:webhook --env-file .env.<env>`) rather
+    than a deploy hook, so it is never run by accident; it refuses non-HTTPS URLs.
