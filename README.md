@@ -178,3 +178,5 @@ languages, contact email, and the privacy and terms text. Waitlist sign-ups are 
   without the Confirm button.
 - “Delete my data”: `/deletemydata` in the bot or Settings → Delete my data removes the shop and
   everything that belongs to it.
+
+# Pocket-COO-Dev
