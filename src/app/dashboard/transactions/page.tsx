@@ -87,7 +87,7 @@ export default async function TransactionsPage({
           Try other filters, or record a sale in Telegram.
         </EmptyState>
       ) : (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-[20px] border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

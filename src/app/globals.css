@@ -4,28 +4,33 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Pocket COO design system. Tailwind v4 has no tailwind.config file: tokens,
+ * keyframes and animation utilities live here in @theme (see docs/DECISIONS.md).
+ */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-sans: var(--font-inter);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-inter);
+  --color-sidebar-ring: var(--ring);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-accent-foreground: var(--foreground);
+  --color-sidebar-accent: var(--card-hover);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar: var(--card);
+  --color-chart-5: var(--violet);
+  --color-chart-4: var(--destructive);
+  --color-chart-3: var(--warning);
+  --color-chart-2: var(--primary-soft);
+  --color-chart-1: var(--primary);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -35,10 +40,14 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-warning: var(--warning);
+  --color-violet: var(--violet);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -46,95 +55,383 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Motion: one set of durations and one entrance curve for the whole product. */
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-rise: rise var(--dur-base) var(--ease-out-soft) var(--d, 0ms) both;
+  --animate-pop: pop var(--dur-base) var(--ease-out-soft) var(--d, 0ms) both;
+  --animate-grow: grow var(--dur-slow) var(--ease-out-soft) var(--d, 0ms) both;
+  --animate-fillx: fillx var(--dur-slow) var(--ease-out-soft) var(--d, 0ms) both;
+  --animate-draw: draw var(--dur-slow) var(--ease-out-soft) var(--d, 0ms) both;
+  --animate-glow: glow 1.6s ease-in-out infinite;
+  --animate-drift: drift 15s ease-in-out infinite alternate;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-fade: fade var(--dur-fast) ease-out both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.95);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes fillx {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes glow {
+    50% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(6%, 8%, 0) scale(1.15);
+    }
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
+/* Light theme. Every text colour is at least 4.5:1 on every surface it sits on. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --dur-fast: 200ms;
+  --dur-base: 600ms;
+  --dur-slow: 1600ms;
+
+  --background: #f5f9f7;
+  --foreground: #0a1411;
+  --card: #ffffff;
+  --card-foreground: #0a1411;
+  --card-hover: #eef5f1;
+  --popover: #ffffff;
+  --popover-foreground: #0a1411;
+  --primary: #047857;
+  --primary-foreground: #ffffff;
+  --primary-soft: #ddf3e8;
+  --secondary: #eef5f1;
+  --secondary-foreground: #0a1411;
+  --muted: #eef5f1;
+  --muted-foreground: #4e6259;
+  --accent: #eef5f1;
+  --accent-foreground: #0a1411;
+  --warning: #92400e;
+  --destructive: #b91c1c;
+  --violet: #6d28d9;
+  --border: #dde7e2;
+  --border-strong: #8fc2ad;
+  --input: #cbd9d2;
+  --ring: #047857;
+  --radius: 0.875rem;
+  --blob-a: #34d39966;
+  --blob-b: #a78bfa55;
 }
 
+/* Dark theme (the default render). */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0a1411;
+  --foreground: #e8f1ec;
+  --card: #111d19;
+  --card-foreground: #e8f1ec;
+  --card-hover: #15261f;
+  --popover: #111d19;
+  --popover-foreground: #e8f1ec;
+  --primary: #34d399;
+  --primary-foreground: #04130d;
+  --primary-soft: #173126;
+  --secondary: #15261f;
+  --secondary-foreground: #e8f1ec;
+  --muted: #15261f;
+  --muted-foreground: #93a89d;
+  --accent: #15261f;
+  --accent-foreground: #e8f1ec;
+  --warning: #fbbf24;
+  --destructive: #f87171;
+  --violet: #a78bfa;
+  --border: #1e2e28;
+  --border-strong: #2f5a4a;
+  --input: #2f5a4a;
+  --ring: #34d399;
+  --blob-a: #34d39940;
+  --blob-b: #a78bfa40;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
   body {
     @apply bg-background text-foreground;
   }
-  html {
-    @apply font-sans;
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+  /* Visible focus rings in the primary colour on every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
-/* Chart series colours (validated categorical slots 1-2, light and dark steps). */
-:root {
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
+@layer components {
+  /* Ambient gradient blobs; purely decorative. A radial gradient (not filter: blur)
+     keeps them cheap to paint on low-end phones. */
+  .blob {
+    position: absolute;
+    border-radius: 9999px;
+    background: radial-gradient(circle closest-side, var(--blob-color), transparent);
+    pointer-events: none;
+    will-change: transform;
+    animation: var(--animate-drift);
+  }
+
+  /* Below-the-fold sections skip style and layout until they are near the viewport. */
+  .below-fold {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 700px;
+  }
+
+  /*
+   * Chat demo bubbles: the shared pop movement, with the fade finished in the first
+   * 10% so the text is never measured (or read) at partial contrast.
+   */
+  .chat-pop {
+    animation: chat-pop var(--dur-base) var(--ease-out-soft) var(--d, 0ms) both;
+  }
+  @keyframes chat-pop {
+    0% {
+      opacity: 0;
+      transform: translateY(12px) scale(0.95);
+    }
+    10% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Card lift on hover: transform + border colour only. */
+  .lift {
+    transition:
+      transform var(--dur-fast) ease-out,
+      border-color var(--dur-fast) ease-out,
+      background-color var(--dur-fast) ease-out;
+  }
+  .lift:hover {
+    transform: translateY(var(--lift, -4px));
+    border-color: var(--border-strong);
+  }
+
+  /* Gradient text, e.g. "chat message" in the hero. */
+  .text-gradient {
+    background: linear-gradient(90deg, var(--primary), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Moving highlight across a primary button (a transformed pseudo-element). */
+  .shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition: box-shadow var(--dur-fast) ease-out;
+  }
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.35) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    animation: shine 3.5s ease-in-out infinite;
+  }
+  .shine:hover {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 30%, transparent);
+  }
+  @keyframes shine {
+    60%,
+    100% {
+      transform: translateX(120%);
+    }
+  }
+
+  /* Live indicator: a dot with an expanding ring (scale + opacity, not box-shadow). */
+  .live-dot {
+    position: relative;
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--primary);
+  }
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--primary);
+    animation: pulse-ring 1.8s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    from {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    to {
+      transform: scale(3);
+      opacity: 0;
+    }
+  }
+
+  /* Skeleton shimmer for loading states. */
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+    background: var(--muted);
+  }
+  .shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--foreground) 8%, transparent),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* <Bar> and <Progress>: grow from the origin edge. */
+  .bar-grow {
+    transform-origin: bottom;
+    transform-box: fill-box;
+    animation: var(--animate-grow);
+  }
+  .bar-fill {
+    transform-origin: left;
+    animation: var(--animate-fillx);
+  }
+  /* <Spark>: a line drawn with stroke-dashoffset on a pathLength=1 path. */
+  .spark-line {
+    stroke-dasharray: 1;
+    animation: var(--animate-draw);
+  }
+
+  /*
+   * <CountUp>: each digit group is a registered integer custom property animated
+   * from 0; the visible text is a CSS counter. Without @property support (or under
+   * reduced motion) the property simply holds its final value.
+   */
+  .count-group::after {
+    content: counter(n);
+  }
+  .count-group.pad3::after {
+    content: counter(n, decimal-leading-zero-3);
+  }
 }
-.dark {
-  --series-1: #3987e5;
-  --series-2: #d95926;
+
+@counter-style decimal-leading-zero-3 {
+  system: extends decimal;
+  pad: 3 "0";
+}
+
+@property --n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.count-group {
+  --n: var(--to);
+  counter-reset: n var(--n);
+  animation: count var(--dur-slow) var(--ease-out-soft) var(--d, 0ms) both;
+}
+@keyframes count {
+  from {
+    --n: 0;
+  }
+}
+
+/*
+ * Scroll reveal for the public site. Final state is always visible:
+ * 1) browsers with scroll-driven animations animate on entry (animation-timeline: view());
+ * 2) others get an IntersectionObserver that adds .is-visible once (html.reveal-js);
+ * 3) with neither (or reduced motion), nothing is ever hidden.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 6%) entry calc(55% + var(--i, 0) * 6%);
+    }
+  }
+  html.reveal-js .reveal:not(.is-visible) {
+    opacity: 0;
+  }
+  html.reveal-js .reveal.is-visible {
+    animation: var(--animate-rise);
+  }
+}
+
+/* Reduced motion: no animation or transition anywhere; everything shows its final state. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

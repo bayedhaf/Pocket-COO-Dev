@@ -36,7 +36,7 @@ export default async function DebtsPage() {
           Credit sales with a due date appear here.
         </EmptyState>
       ) : (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-[20px] border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

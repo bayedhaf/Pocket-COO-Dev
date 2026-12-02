@@ -162,6 +162,8 @@ export const en = {
     hero: {
       eyebrow: "Your AI business manager in Telegram",
       headline: "Run your business from a chat message",
+      /** Part of the headline shown in gradient text. */
+      highlight: "chat message",
       body: "Tell Pocket COO about sales, expenses and payments by text, voice note or receipt photo. It keeps your books, reminds customers who owe you and sends you a weekly report.",
       primary: "Open in Telegram",
       secondary: "See how it works",
@@ -170,10 +172,9 @@ export const en = {
       label: "Example conversation with Pocket COO",
       botName: "Pocket COO",
       user: "Sold 3 bags of cement to Abebe, he pays Friday",
-      draft: "📝 Please check this entry:",
-      line: "Sale: 3 × Cement bag",
-      owes: "Abebe owes 4,500 Br, due Friday",
-      recorded: "✅ Recorded: 3 × Cement bag, Abebe owes 4,500 Br, due Friday",
+      reply: "Recorded: 3 bags of cement, Abebe owes 4,500, due Friday. Correct?",
+      ownerConfirm: "Confirm",
+      done: "Done. I will remind Abebe on Friday.",
     },
     everywhere: {
       title: "Built for owners everywhere",
@@ -316,6 +317,7 @@ export const en = {
       terms: "Terms",
       contact: "Contact: [CONTACT EMAIL]",
       rights: "Pocket COO",
+      ceo: "CEO: Eng. Bayisa Balcha",
     },
     legal: {
       updated: "Last updated: [DATE]",

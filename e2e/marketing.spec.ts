@@ -13,7 +13,7 @@ test("landing page renders with Telegram and login links @mobile", async ({ page
   );
   await expect(page.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
   await expect(
-    page.getByRole("figure", { name: "Example conversation with Pocket COO" }),
+    page.getByRole("img", { name: "Example conversation with Pocket COO" }),
   ).toBeVisible();
   for (const title of [
     "Built for owners everywhere",

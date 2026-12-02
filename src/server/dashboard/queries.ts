@@ -1,10 +1,11 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { addDays, keyFromDate, localDate, startOfLocalDay, weekRange } from "@/server/dates";
+import { addDays, keyFromDate, localDate, startOfLocalDay } from "@/server/dates";
 import type { ScopedDb } from "@/server/db/scoped";
-import { lowStock, periodTotals, totalOwed } from "@/server/ledger/ledger";
+import { lowStock, totalOwed } from "@/server/ledger/ledger";
 import { confirmedEntries, openDebtSummary } from "@/server/reports";
 import type { CsvTransaction } from "./csv";
 import type { TransactionFilters } from "./filters";
+import { bestIndex, dailyTotals, delta } from "./series";
 
 /** Read models for the dashboard. Every query runs on the signed-in shop's scoped client. */
 
@@ -12,47 +13,90 @@ export async function getShop(db: ScopedDb) {
   return db.shop.findUniqueOrThrow({ where: { id: db.shopId } });
 }
 
-export interface WeekPoint {
-  weekStart: string;
-  salesMinor: number;
-  expensesMinor: number;
-}
-
-export async function getOverview(db: ScopedDb, now: Date) {
+/** Everything the Overview page shows, computed from the shop's confirmed data. */
+export async function getDashboard(db: ScopedDb, now: Date) {
   const today = localDate(now);
-  const thisWeek = weekRange(today);
-  const firstWeek = addDays(thisWeek.start, -7 * 7);
-  const [entries, debts, products] = await Promise.all([
-    confirmedEntries(db, { start: firstWeek, end: today }),
+  const chartStart = addDays(today, -13);
+  const [entries, debts, products, recent, newCredit] = await Promise.all([
+    confirmedEntries(db, { start: chartStart, end: today }),
     openDebtSummary(db, today),
     db.product.findMany({ select: { name: true, stockQty: true, reorderLevel: true } }),
+    db.transaction.findMany({
+      where: { cancelledAt: null },
+      include: {
+        customer: { select: { name: true } },
+        lineItems: { select: { quantity: true, description: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+    }),
+    db.debt.findMany({
+      where: {
+        createdAt: { gte: startOfLocalDay(addDays(today, -6)) },
+        transaction: { confirmedAt: { not: null } },
+      },
+      select: { originalMinor: true, createdAt: true },
+    }),
   ]);
 
-  const weeks: WeekPoint[] = Array.from({ length: 8 }, (_, i) => ({
-    weekStart: addDays(firstWeek, i * 7),
-    salesMinor: 0,
-    expensesMinor: 0,
-  }));
-  for (const entry of entries) {
-    const start = weekRange(localDate(entry.occurredAt)).start;
-    const week = weeks.find((w) => w.weekStart === start);
-    if (!week) continue;
-    if (entry.type === "SALE") week.salesMinor += entry.amountMinor;
-    if (entry.type === "EXPENSE") week.expensesMinor += entry.amountMinor;
-  }
+  const days = dailyTotals(entries, chartStart, today);
+  const last7 = days.slice(-7);
+  const [yesterday, current] = days.slice(-2);
+  const creditByDay = dailyTotals(
+    newCredit.map((d) => ({
+      type: "SALE" as const,
+      amountMinor: d.originalMinor,
+      occurredAt: d.createdAt,
+    })),
+    addDays(today, -6),
+    today,
+  );
 
-  const startOfWeek = startOfLocalDay(thisWeek.start);
-  const week = periodTotals(entries.filter((e) => e.occurredAt >= startOfWeek));
   return {
-    week,
-    weekStart: thisWeek.start,
-    owedMinor: totalOwed(debts),
-    overdueCount: debts.filter((d) => d.overdue).length,
-    debtorCount: debts.length,
+    today,
+    kpis: {
+      sales: {
+        value: current.salesMinor,
+        delta: delta(current.salesMinor, yesterday.salesMinor),
+        spark: last7.map((d) => d.salesMinor),
+      },
+      expenses: {
+        value: current.expensesMinor,
+        delta: delta(current.expensesMinor, yesterday.expensesMinor),
+        spark: last7.map((d) => d.expensesMinor),
+      },
+      profit: {
+        value: current.profitMinor,
+        delta: delta(current.profitMinor, yesterday.profitMinor),
+        spark: last7.map((d) => d.profitMinor),
+      },
+      owed: {
+        value: totalOwed(debts),
+        overdue: debts.filter((d) => d.overdue).length,
+        debtors: debts.length,
+        spark: creditByDay.map((d) => d.salesMinor),
+      },
+    },
+    chart: days.map((d) => ({ date: d.date, salesMinor: d.salesMinor })),
+    bestDay: bestIndex(days.map((d) => d.salesMinor)),
+    debts: debts.slice(0, 5),
     lowStock: lowStock(products),
-    weeks,
+    activity: recent.map((r) => ({
+      id: r.id,
+      type: r.type,
+      draft: r.confirmedAt === null,
+      customer: r.customer?.name ?? null,
+      summary:
+        r.lineItems.map((l) => `${l.quantity} × ${l.description}`).join(", ") ||
+        r.description ||
+        null,
+      amountMinor: r.amountMinor,
+      date: localDate(r.occurredAt),
+    })),
   };
 }
+
+export type DashboardData = Awaited<ReturnType<typeof getDashboard>>;
 
 export async function listTransactions(db: ScopedDb, filters: TransactionFilters, take = 200) {
   const where: Prisma.TransactionWhereInput = {

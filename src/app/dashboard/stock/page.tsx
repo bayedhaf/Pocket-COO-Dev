@@ -32,7 +32,7 @@ export default async function StockPage() {
           Tell the bot “Received 20 bags of cement” to start tracking stock.
         </EmptyState>
       ) : (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-[20px] border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

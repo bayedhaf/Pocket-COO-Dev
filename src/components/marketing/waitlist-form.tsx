@@ -2,14 +2,15 @@
 
 import { useActionState } from "react";
 import { joinWaitlistAction, type WaitlistState } from "@/app/(marketing)/actions";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { Messages } from "@/server/i18n";
 
 type Copy = Messages["site"]["waitlist"];
 const initial: WaitlistState = { status: "idle" };
 
+const inputClass =
+  "h-12 w-full rounded-full border border-white/20 bg-white/10 px-5 text-base text-white placeholder:text-white/60 outline-none transition-colors duration-200 focus-visible:border-primary aria-[invalid=true]:border-red-300";
+
+/** Waitlist form for the dark call-to-action panel: pill inputs, inline errors. */
 export function WaitlistForm({ copy }: { copy: Copy }) {
   const [state, action, pending] = useActionState(joinWaitlistAction, initial);
   const errors = state.errors ?? {};
@@ -20,7 +21,7 @@ export function WaitlistForm({ copy }: { copy: Copy }) {
     return (
       <p
         role="status"
-        className="rounded-lg border border-emerald-600/30 bg-emerald-50 p-4 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"
+        className="animate-pop rounded-2xl border border-emerald-300/40 bg-emerald-300/10 p-4 text-emerald-50"
       >
         {state.status === "success" ? copy.success : copy.alreadyJoined}
       </p>
@@ -42,18 +43,20 @@ export function WaitlistForm({ copy }: { copy: Copy }) {
     props: React.ComponentProps<"input">,
   ) => (
     <div className="grid gap-1.5">
-      <Label htmlFor={`waitlist-${name}`}>{label}</Label>
-      <Input
+      <label htmlFor={`waitlist-${name}`} className="text-sm font-medium text-white">
+        {label}
+      </label>
+      <input
         id={`waitlist-${name}`}
         name={name}
         required
         aria-invalid={Boolean(errors[name])}
         aria-describedby={errors[name] ? `waitlist-${name}-error` : undefined}
-        className="h-10"
+        className={inputClass}
         {...props}
       />
       {errors[name] && (
-        <p id={`waitlist-${name}-error`} className="text-sm text-destructive">
+        <p id={`waitlist-${name}-error`} className="text-sm text-red-200">
           {message(errors[name])}
         </p>
       )}
@@ -76,11 +79,15 @@ export function WaitlistForm({ copy }: { copy: Copy }) {
         <label htmlFor="waitlist-website">Website</label>
         <input id="waitlist-website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
-      <div aria-live="polite">{banner && <p className="text-sm text-destructive">{banner}</p>}</div>
-      <Button type="submit" size="lg" className="h-10 w-full sm:w-auto" disabled={pending}>
+      <div aria-live="polite">{banner && <p className="text-sm text-red-200">{banner}</p>}</div>
+      <button
+        type="submit"
+        disabled={pending}
+        className="shine inline-flex h-12 items-center justify-center rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground disabled:opacity-60 sm:w-fit"
+      >
         {pending ? copy.pending : copy.submit}
-      </Button>
-      <p className="text-xs text-muted-foreground">{copy.privacyNote}</p>
+      </button>
+      <p className="text-xs text-white/75">{copy.privacyNote}</p>
     </form>
   );
 }

@@ -3,18 +3,19 @@ import { signIn } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
-test("overview shows this week's numbers, debts and low stock", async ({ page }) => {
+test("overview shows today's numbers, chart, debts, activity and low stock", async ({ page }) => {
   await signIn(page);
-  await expect(page.getByText("Sales this week")).toBeVisible();
-  await expect(page.getByText("4,500 Br").first()).toBeVisible();
-  await expect(page.getByText("1 customer · 1 overdue")).toBeVisible();
+  await expect(page.getByRole("article", { name: "Sales today" })).toContainText("4,500 Br");
+  await expect(page.getByRole("article", { name: "Expenses today" })).toContainText("800 Br");
+  await expect(page.getByRole("article", { name: "Profit today" })).toContainText("3,700 Br");
+  const owed = page.getByRole("article", { name: "Owed to you" });
+  await expect(owed).toContainText("4,500 Br");
+  await expect(owed).toContainText("1 overdue");
+  await expect(page.getByRole("img", { name: /Abebe owes 4,500 Br, Late since/ })).toBeVisible();
+  await expect(page.getByText("Best day:")).toBeVisible();
+  const activity = page.getByRole("region", { name: "Recent activity" });
+  await expect(activity).toContainText(/Sale.*Abebe/);
   await expect(page.getByText("4 left · reorder at 10")).toBeVisible();
-  await page.getByText("Show as table").click();
-  await expect(
-    page
-      .getByRole("cell", { name: "Week of" })
-      .or(page.getByRole("columnheader", { name: "Week of" })),
-  ).toBeVisible();
 });
 
 test("transactions can be filtered and exported as CSV", async ({ page }) => {
@@ -80,8 +81,17 @@ test("marking a debt paid removes it from the list", async ({ page }) => {
   await expect(page.getByRole("row", { name: /Abebe/ })).toContainText("—");
 });
 
-test("mobile layout shows the overview @mobile", async ({ page }) => {
+test("navigation works in the sidebar and in the mobile drawer @mobile", async ({
+  page,
+  isMobile,
+}) => {
   await signIn(page);
-  await expect(page.getByRole("navigation", { name: "Dashboard" })).toBeVisible();
-  await expect(page.getByText("Sales this week")).toBeVisible();
+  await expect(page.getByRole("article", { name: "Sales today" })).toBeVisible();
+  // Below the lg breakpoint the sidebar becomes a drawer behind a menu button.
+  if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Dashboard" })
+    .getByRole("link", { name: "Debts" })
+    .click();
+  await expect(page).toHaveURL(/\/dashboard\/debts$/);
 });

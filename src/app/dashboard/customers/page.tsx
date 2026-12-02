@@ -31,7 +31,7 @@ export default async function CustomersPage() {
           Try “Sold 2 bags of cement to Abebe” in Telegram.
         </EmptyState>
       ) : (
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-[20px] border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

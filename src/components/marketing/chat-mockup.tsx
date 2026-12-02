@@ -27,9 +27,7 @@ export function ChatMockup({
           {copy.user}
         </p>
         <div className="max-w-[90%] rounded-2xl rounded-bl-sm bg-background px-3 py-2">
-          <p>{copy.draft}</p>
-          <p className="mt-1">{copy.line}</p>
-          <p>{copy.owes}</p>
+          <p>{copy.reply}</p>
           <div className="mt-2 grid grid-cols-3 gap-1 text-xs" aria-hidden="true">
             {[buttons.confirm, buttons.edit, buttons.cancel].map((label) => (
               <span key={label} className="rounded-md bg-muted px-1 py-1.5 text-center">
@@ -38,9 +36,10 @@ export function ChatMockup({
             ))}
           </div>
         </div>
-        <p className="max-w-[90%] rounded-2xl rounded-bl-sm bg-background px-3 py-2">
-          {copy.recorded}
+        <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-[#d9fdd3] px-3 py-2 text-zinc-900">
+          {copy.ownerConfirm}
         </p>
+        <p className="max-w-[90%] rounded-2xl rounded-bl-sm bg-background px-3 py-2">{copy.done}</p>
       </div>
     </figure>
   );
