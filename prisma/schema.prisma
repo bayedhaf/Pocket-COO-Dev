@@ -257,3 +257,22 @@ model LoginToken {
 
   shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
 }
+
+enum ContactType {
+  EMAIL
+  PHONE
+}
+
+/// Landing-page waitlist sign-ups. Not shop-owned. ipHash is a salted hash used only
+/// for rate limiting; the raw IP address is never stored.
+model Waitlist {
+  id          String      @id @default(cuid())
+  contact     String      @unique
+  contactType ContactType
+  country     String
+  language    String
+  ipHash      String
+  createdAt   DateTime    @default(now())
+
+  @@index([ipHash, createdAt])
+}

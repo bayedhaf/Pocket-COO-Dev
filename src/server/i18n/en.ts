@@ -143,6 +143,192 @@ export const en = {
     `⏰ Reminder: ${customer} owes ${balance} (due ${due}). You can forward this message:`,
   reminderForwardText: (shop: string, balance: string, due: string) =>
     `Hello, a friendly reminder from ${shop}: your balance of ${balance} was due ${due}. Thank you!`,
+
+  // Public website. [BRACKETED] text is a placeholder for facts we don't have yet.
+  site: {
+    meta: {
+      title: "Pocket COO: run your business from a chat message",
+      description:
+        "An AI business manager inside Telegram. Record sales, expenses and debts by text, voice note or receipt photo, confirm each entry, and get reminders and weekly reports.",
+    },
+    nav: {
+      howItWorks: "How it works",
+      pricing: "Pricing",
+      faq: "FAQ",
+      login: "Log in",
+      skip: "Skip to content",
+    },
+    hero: {
+      eyebrow: "Your AI business manager in Telegram",
+      headline: "Run your business from a chat message",
+      body: "Tell Pocket COO about sales, expenses and payments by text, voice note or receipt photo. It keeps your books, reminds customers who owe you and sends you a weekly report.",
+      primary: "Open in Telegram",
+      secondary: "See how it works",
+    },
+    mockup: {
+      label: "Example conversation with Pocket COO",
+      botName: "Pocket COO",
+      user: "Sold 3 bags of cement to Abebe, he pays Friday",
+      draft: "📝 Please check this entry:",
+      line: "Sale: 3 × Cement bag",
+      owes: "Abebe owes 4,500 Br, due Friday",
+      recorded: "✅ Recorded: 3 × Cement bag, Abebe owes 4,500 Br, due Friday",
+    },
+    everywhere: {
+      title: "Built for owners everywhere",
+      items: [
+        {
+          title: "Your language",
+          body: "Replies come in the language you choose. English today, with [MORE LANGUAGES] on the way.",
+        },
+        {
+          title: "Your currency",
+          body: "Amounts are kept exactly, never rounded, in your currency. Supported now: ETB, USD and KES.",
+        },
+        {
+          title: "Your country's rules",
+          body: "[COUNTRY RULES: what Pocket COO supports for local tax, receipt or record-keeping rules]",
+        },
+        {
+          title: "However you get paid",
+          body: "Record a payment in one message, whatever way your customer paid. [PAYMENT METHODS]",
+        },
+      ],
+    },
+    how: {
+      title: "How it works",
+      steps: [
+        {
+          title: "Message it",
+          body: "Send a text, voice note or receipt photo, the way you'd tell a colleague.",
+        },
+        {
+          title: "Confirm it",
+          body: "Pocket COO shows a draft with the total it worked out. Nothing is saved until you tap Confirm.",
+        },
+        {
+          title: "It does the rest",
+          body: "Stock and debts update, customers get polite reminders, and a report arrives every Monday.",
+        },
+      ],
+    },
+    features: {
+      title: "Everything a small shop needs to keep track",
+      items: [
+        {
+          title: "Sales, expenses and payments",
+          body: "Cash or credit, part payments, receipts from suppliers.",
+        },
+        {
+          title: "Debts and reminders",
+          body: "See who owes you and send friendly reminders when payments are due.",
+        },
+        {
+          title: "Stock tracking",
+          body: "Stock goes down with each sale and up with each delivery. Low-stock alerts included.",
+        },
+        {
+          title: "Voice notes and receipts",
+          body: "Speak your entry or snap a receipt; you check the draft before it counts.",
+        },
+        {
+          title: "Weekly report",
+          body: "Sales, expenses, profit, best sellers and who owes you, every Monday.",
+        },
+        {
+          title: "Dashboard and CSV export",
+          body: "A web dashboard for the details, with filters and spreadsheet export.",
+        },
+        {
+          title: "Customer orders",
+          body: "Customers can ask prices and send orders through your shop link; you approve them.",
+        },
+      ],
+    },
+    trust:
+      "Every entry is confirmed by you. The AI only reads your messages; plain code does all the maths.",
+    pricing: {
+      title: "Pricing",
+      planName: "[PLAN NAME]",
+      price: "[PRICING TEXT]",
+      note: "There is no online checkout yet. Payments are arranged manually inside the bot and dashboard.",
+      includes: "Includes",
+      list: [
+        "Bot in Telegram",
+        "Voice notes and receipt photos",
+        "Debt reminders",
+        "Weekly report",
+        "Web dashboard",
+      ],
+      waitlist: "Join the waitlist",
+    },
+    faq: {
+      title: "Frequently asked questions",
+      items: [
+        {
+          q: "Do I need to install an app?",
+          a: "No. Pocket COO works inside Telegram, and the dashboard opens in any browser.",
+        },
+        {
+          q: "What if the AI gets something wrong?",
+          a: "Every entry is shown as a draft first. Tap Edit or Cancel; only Confirm saves it.",
+        },
+        {
+          q: "Does the AI do my calculations?",
+          a: "No. The AI only reads what you said. Totals, balances and stock are calculated by regular code.",
+        },
+        {
+          q: "Can my customers use it?",
+          a: "Yes. Share your shop link and customers can ask prices and send orders, which you approve.",
+        },
+        {
+          q: "Can I delete my data?",
+          a: "Yes. Send /deletemydata to the bot or use Settings in the dashboard to delete your shop and everything in it.",
+        },
+        { q: "How much does it cost?", a: "[PRICING TEXT]" },
+      ],
+    },
+    waitlist: {
+      title: "Join the waitlist",
+      body: "Leave your email or phone number and we'll let you know when Pocket COO is ready for you.",
+      contact: "Email or phone number",
+      country: "Country",
+      language: "Preferred language",
+      submit: "Join the waitlist",
+      pending: "Joining…",
+      success: "Thanks! You're on the list. We'll be in touch.",
+      alreadyJoined: "You're already on the list. Thanks!",
+      rateLimited: "Too many sign-ups from your network. Please try again later.",
+      error: "Something went wrong. Please try again.",
+      fixErrors: "Please check the highlighted fields.",
+      errors: {
+        contact_required: "Enter your email or phone number.",
+        contact_invalid: "Enter a valid email address or phone number.",
+        country_required: "Enter your country.",
+        language_required: "Enter your preferred language.",
+        spam: "Something went wrong. Please try again.",
+      },
+      privacyNote: "We only use this to contact you about Pocket COO.",
+    },
+    footer: {
+      privacy: "Privacy policy",
+      terms: "Terms",
+      contact: "Contact: [CONTACT EMAIL]",
+      rights: "Pocket COO",
+    },
+    legal: {
+      updated: "Last updated: [DATE]",
+      privacyTitle: "Privacy policy",
+      privacyBody: "[PRIVACY TEXT]",
+      termsTitle: "Terms of service",
+      termsBody: "[TERMS TEXT]",
+    },
+    notFound: {
+      title: "Page not found",
+      body: "The page you're looking for doesn't exist or has moved.",
+      home: "Back to the home page",
+    },
+  },
 };
 
 export type Messages = typeof en;

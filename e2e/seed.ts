@@ -11,7 +11,7 @@ async function main() {
   const url = process.env.DATABASE_URL ?? "";
   if (!url.includes("test")) throw new Error("Refusing to seed a non-test database");
   await prisma.$executeRawUnsafe(
-    `TRUNCATE "LoginToken","AiUsage","MessageLog","Reminder","Debt","LineItem","Transaction","Product","TelegramUser","Customer","Shop" CASCADE`,
+    `TRUNCATE "Waitlist","LoginToken","AiUsage","MessageLog","Reminder","Debt","LineItem","Transaction","Product","TelegramUser","Customer","Shop" CASCADE`,
   );
 
   const now = new Date();

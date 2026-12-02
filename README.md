@@ -62,27 +62,29 @@ Telegram refuses polling while a webhook is set, so use a separate dev bot (or
 All are validated with zod at startup (`src/server/env.ts`); the app refuses to boot with a clear
 list of what is wrong. Never commit `.env`.
 
-| Variable                                | Required | Purpose                                                                            |
-| --------------------------------------- | -------- | ---------------------------------------------------------------------------------- |
-| `DATABASE_URL`                          | yes      | Postgres URL. On Vercel use the provider's **pooled** URL.                         |
-| `DIRECT_URL`                            | prod     | Direct (non-pooled) URL for `prisma migrate deploy`. Falls back to `DATABASE_URL`. |
-| `GEMINI_API_KEY`                        | yes      | From Google AI Studio.                                                             |
-| `GEMINI_MODEL`                          | yes      | Model for extraction, receipts and voice (e.g. `gemini-4-hydrogen`).               |
-| `GEMINI_MODEL_FAST`                     | no       | Cheaper model for short replies (e.g. `gemini-3.5-flash-lite`).                    |
-| `TELEGRAM_BOT_TOKEN`                    | yes      | From @BotFather.                                                                   |
-| `TELEGRAM_BOT_USERNAME`                 | no       | Bot username without `@` (login page link, customer links).                        |
-| `TELEGRAM_WEBHOOK_SECRET`               | yes      | 16–256 chars of `A-Z a-z 0-9 _ -`. Telegram echoes it in a header.                 |
-| `APP_URL`                               | yes      | Public base URL (login links, webhook URL).                                        |
-| `SESSION_SECRET`                        | yes      | ≥32 random chars, signs dashboard cookies.                                         |
-| `CRON_SECRET`                           | yes      | ≥16 random chars; Vercel Cron sends `Authorization: Bearer …`.                     |
-| `DEFAULT_CURRENCY` / `DEFAULT_LANGUAGE` | no       | New shops' defaults (`ETB` / `en`).                                                |
-| `APP_TIMEZONE`                          | no       | IANA zone for business dates (default `Africa/Addis_Ababa`).                       |
-| `AI_DAILY_CALL_CAP`                     | no       | Max Gemini calls per shop per day (spending cap, default 300).                     |
-| `AI_TIMEOUT_MS`                         | no       | Per-attempt Gemini timeout (default 20000).                                        |
-| `WEBHOOK_RATE_LIMIT_PER_MINUTE`         | no       | Per Telegram user (default 30).                                                    |
-| `LOG_LEVEL`                             | no       | `debug` · `info` · `warn` · `error`.                                               |
-| `ERROR_WEBHOOK_URL`                     | no       | Error monitoring hook: redacted JSON errors are POSTed here.                       |
-| `TEST_DATABASE_URL`                     | tests    | Database the tests wipe (must contain “test”).                                     |
+| Variable                                 | Required | Purpose                                                                            |
+| ---------------------------------------- | -------- | ---------------------------------------------------------------------------------- |
+| `DATABASE_URL`                           | yes      | Postgres URL. On Vercel use the provider's **pooled** URL.                         |
+| `DIRECT_URL`                             | prod     | Direct (non-pooled) URL for `prisma migrate deploy`. Falls back to `DATABASE_URL`. |
+| `GEMINI_API_KEY`                         | yes      | From Google AI Studio.                                                             |
+| `GEMINI_MODEL`                           | yes      | Model for extraction, receipts and voice (e.g. `gemini-4-hydrogen`).               |
+| `GEMINI_MODEL_FAST`                      | no       | Cheaper model for short replies (e.g. `gemini-3.5-flash-lite`).                    |
+| `TELEGRAM_BOT_TOKEN`                     | yes      | From @BotFather.                                                                   |
+| `TELEGRAM_BOT_USERNAME`                  | no       | Bot username without `@` (login page link, customer links).                        |
+| `TELEGRAM_WEBHOOK_SECRET`                | yes      | 16–256 chars of `A-Z a-z 0-9 _ -`. Telegram echoes it in a header.                 |
+| `APP_URL`                                | yes      | Public base URL (login links, webhook URL).                                        |
+| `SESSION_SECRET`                         | yes      | ≥32 random chars, signs dashboard cookies.                                         |
+| `CRON_SECRET`                            | yes      | ≥16 random chars; Vercel Cron sends `Authorization: Bearer …`.                     |
+| `DEFAULT_CURRENCY` / `DEFAULT_LANGUAGE`  | no       | New shops' defaults (`ETB` / `en`).                                                |
+| `APP_TIMEZONE`                           | no       | IANA zone for business dates (default `Africa/Addis_Ababa`).                       |
+| `AI_DAILY_CALL_CAP`                      | no       | Max Gemini calls per shop per day (spending cap, default 300).                     |
+| `AI_TIMEOUT_MS`                          | no       | Per-attempt Gemini timeout (default 20000).                                        |
+| `WEBHOOK_RATE_LIMIT_PER_MINUTE`          | no       | Per Telegram user (default 30).                                                    |
+| `LOG_LEVEL`                              | no       | `debug` · `info` · `warn` · `error`.                                               |
+| `ERROR_WEBHOOK_URL`                      | no       | Error monitoring hook: redacted JSON errors are POSTed here.                       |
+| `ANALYTICS_ENABLED` / `ANALYTICS_DOMAIN` | no       | Cookie-free website analytics (Plausible-compatible), off by default.              |
+| `ANALYTICS_SCRIPT_URL`                   | no       | Analytics script (defaults to Plausible's).                                        |
+| `TEST_DATABASE_URL`                      | tests    | Database the tests wipe (must contain “test”).                                     |
 
 Generate secrets with `openssl rand -hex 32`.
 
@@ -153,6 +155,15 @@ See [docs/DEPLOY_CHECKLIST.md](docs/DEPLOY_CHECKLIST.md) for the full release ch
 - Business dates use one app-wide timezone (`APP_TIMEZONE`), not one per shop.
 - Vercel Hobby runs crons once a day and never retries them; both jobs are safe to re-run.
 - AI accuracy depends on the model: run `pnpm evals` before go-live and after model changes.
+
+## Public website
+
+`/` is a static landing page (route group `src/app/(marketing)`) with a waitlist, plus `/privacy`
+and `/terms`. All copy lives in the `site` block of `src/server/i18n/en.ts`. Before launch,
+replace every `[PLACEHOLDER]` there: pricing, plan name, country rules, payment methods,
+languages, contact email, and the privacy and terms text. Waitlist sign-ups are stored in the
+`Waitlist` table. The pages are prerendered, so redeploy after changing `TELEGRAM_BOT_USERNAME`,
+`APP_URL` or the analytics variables.
 
 ## Privacy and security
 

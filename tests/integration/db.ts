@@ -1,6 +1,7 @@
 import { prisma } from "@/server/db/client";
 
 const TABLES = [
+  "Waitlist",
   "LoginToken",
   "AiUsage",
   "MessageLog",

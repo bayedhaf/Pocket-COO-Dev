@@ -32,6 +32,13 @@ export const envSchema = z.object({
   WEBHOOK_RATE_LIMIT_PER_MINUTE: intFromEnv(30),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   ERROR_WEBHOOK_URL: z.url().optional(),
+  // Privacy-friendly, cookie-free analytics (Plausible-compatible script). Off by default.
+  ANALYTICS_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  ANALYTICS_DOMAIN: z.string().min(1).optional(),
+  ANALYTICS_SCRIPT_URL: z.url().default("https://plausible.io/js/script.js"),
 });
 
 export type Env = z.infer<typeof envSchema>;

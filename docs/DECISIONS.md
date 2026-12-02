@@ -150,3 +150,34 @@ simplest option, record it, continue".
     requests-per-minute limits (`--concurrency` / `--delay` to go faster on paid tiers).
 44. **Local bot without a tunnel:** `pnpm bot:poll` long-polls `getUpdates` and reuses
     `handleWebhook`, so local and production code paths are the same.
+
+## Public website (added on request after the core phases)
+
+45. **Scope:** one landing page at `/` (route group `(marketing)`), `/privacy`, `/terms` and a
+    404 page, in the same Next.js app. The old `/` → `/dashboard` redirect was replaced; the
+    header keeps a "Log in" button to the dashboard.
+46. **Waitlist model is new, not restored** (there was none before). It is an additive migration
+    (`add_waitlist`), made because the brief asked for the model explicitly. It is not
+    shop-owned, so it lives in `src/server/system/waitlist.ts`.
+47. **Waitlist protection:** zod validation (email or phone, normalised so duplicates match),
+    a hidden honeypot field, and at most 5 sign-ups per IP per hour. Only a salted HMAC of the
+    IP is stored. Country and language are free text, because no country or language list
+    was given and none was to be invented.
+48. **Language:** the brief's `[YOUR LANGUAGE]` was resolved to English earlier, so the site is
+    English through the `site` block of the i18n catalog, in the deployment's
+    `DEFAULT_LANGUAGE`. Another language = another catalog file (and a `[lang]` segment once
+    there are two).
+49. **`BOT_USERNAME`** in the brief is the existing `TELEGRAM_BOT_USERNAME` variable. Without it,
+    "Open in Telegram" falls back to the waitlist.
+50. **Static pages:** `/`, `/privacy`, `/terms`, sitemap, robots and the OG image are prerendered
+    at build time, so they are fast, but `TELEGRAM_BOT_USERNAME`, `APP_URL` and the analytics
+    variables are read at build time: redeploy after changing them.
+51. **Analytics** are a cookie-free, Plausible-compatible script, off unless
+    `ANALYTICS_ENABLED="true"` and `ANALYTICS_DOMAIN` is set, and only on public pages.
+52. **No invented facts:** pricing, plan name, country rules, payment methods, extra languages,
+    contact email, legal text and dates are `[PLACEHOLDERS]`. Currencies listed (ETB, USD, KES)
+    are the ones the code supports. No statistics, testimonials or logos.
+53. **Pricing has no checkout.** CTAs are "Open in Telegram" and "Join the waitlist"; payments
+    stay manual.
+54. **`pnpm typecheck` runs `next typegen` first**, because route types (`PageProps`,
+    `LayoutProps`) live in `.next/types`, which a fresh CI checkout doesn't have.
