@@ -55,3 +55,5 @@ next-env.d.ts
 
 # local tool config
 /.claude/settings.local.json
+/e2e/.tokens.json
+/e2e/.tokens-used.json
