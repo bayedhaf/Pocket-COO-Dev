@@ -107,3 +107,19 @@ simplest option, record it, continue".
     logged as FAILED and retried on the next run. Customers on Telegram get the reminder
     directly; otherwise the owner gets it plus a ready-to-forward message (the bot can't message
     people who never opened it).
+
+## Dashboard
+
+32. **Login = magic link through the bot only.** `/login` in Telegram sends a one-time link
+    (15 minutes, SHA-256 hash stored). The Telegram Login widget was not added: its docs have
+    moved to a new OIDC flow, and the bot link covers the need with less setup. The link opens a
+    page with a "Sign in" button and the token is used only on that POST, so link scanners
+    can't burn it.
+33. **Sessions** are an HMAC-signed cookie (`SESSION_SECRET`, 7 days, httpOnly, SameSite=Lax),
+    checked against the database on every request so a deleted shop is signed out at once.
+34. **Chart** is a small hand-written SVG component (no chart library), using two validated
+    categorical colours, a legend, hover/focus tooltips and a table view.
+35. **Mark paid** on the dashboard records a confirmed PAYMENT for the remaining balance, so the
+    ledger and the debt stay consistent.
+36. **Delete my data** is available from the bot (/deletemydata, with a confirm button) and from
+    Settings (type DELETE).

@@ -52,3 +52,6 @@ next-env.d.ts
 
 # eval output
 /evals/results
+
+# local tool config
+/.claude/settings.local.json
