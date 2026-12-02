@@ -91,3 +91,8 @@ simplest option, record it, continue".
     `writeReply` gets one attempt because it always has a template fallback.
 28. **AI-written replies are checked:** the weekly summary may be phrased by the AI, but it is only
     used if every computed number appears in it unchanged; otherwise the template is sent.
+29. **Evals:** `evals/cases.json` holds 48 cases: 39 text messages (including customer-role and
+    prompt-injection cases), 5 voice-note transcripts and 4 receipt images (3 receipts and one
+    non-receipt). Voice cases test extraction from a transcript; no recordings of real people
+    are committed. Receipts are rendered from text to PNG with `sharp` (already a Next.js
+    dependency, added as a dev dependency at the same version) so `readReceipt` sees a real image.

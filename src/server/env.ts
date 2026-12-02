@@ -20,6 +20,13 @@ export const envSchema = z.object({
   CRON_SECRET: z.string().min(16),
   DEFAULT_CURRENCY: z.enum(SUPPORTED_CURRENCIES).default("ETB"),
   DEFAULT_LANGUAGE: z.enum(SUPPORTED_LANGUAGES).default("en"),
+  APP_TIMEZONE: z
+    .string()
+    .refine(
+      (tz) => Intl.supportedValuesOf("timeZone").includes(tz) || tz === "UTC",
+      "unknown IANA timezone",
+    )
+    .default("Africa/Addis_Ababa"),
   AI_DAILY_CALL_CAP: intFromEnv(300),
   AI_TIMEOUT_MS: intFromEnv(20_000),
   WEBHOOK_RATE_LIMIT_PER_MINUTE: intFromEnv(30),
