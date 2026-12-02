@@ -1,0 +1,259 @@
+// Pocket COO data model.
+// Rules: money is integer minor units (Int, never Float); every shop-owned table
+// has shopId and cascades on shop delete ("delete my data").
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OnboardingStep {
+  NAME
+  CURRENCY
+  LANGUAGE
+  DONE
+}
+
+enum UserRole {
+  OWNER
+  CUSTOMER
+}
+
+enum TransactionType {
+  SALE
+  EXPENSE
+  PAYMENT
+}
+
+enum EntrySource {
+  TEXT
+  VOICE
+  PHOTO
+  CUSTOMER_ORDER
+  DASHBOARD
+}
+
+enum DebtStatus {
+  OPEN
+  PAID
+}
+
+enum ReminderStatus {
+  SENT
+  FAILED
+}
+
+enum MessageDirection {
+  IN
+  OUT
+}
+
+model Shop {
+  id                   String         @id @default(cuid())
+  name                 String?
+  currency             String         @default("ETB")
+  language             String         @default("en")
+  onboardingStep       OnboardingStep @default(NAME)
+  // Short public code used in customer deep links: t.me/<bot>?start=shop_<code>
+  publicCode           String         @unique
+  remindersEnabled     Boolean        @default(true)
+  reminderMaxSends     Int            @default(3)
+  reminderIntervalDays Int            @default(3)
+  aiDailyCallCap       Int?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  telegramUsers TelegramUser[]
+  customers     Customer[]
+  products      Product[]
+  transactions  Transaction[]
+  lineItems     LineItem[]
+  debts         Debt[]
+  reminders     Reminder[]
+  messageLogs   MessageLog[]
+  aiUsage       AiUsage[]
+  loginTokens   LoginToken[]
+}
+
+model TelegramUser {
+  id         String   @id @default(cuid())
+  shopId     String
+  telegramId BigInt   @unique
+  chatId     BigInt
+  role       UserRole @default(OWNER)
+  firstName  String?
+  customerId String?
+  // Conversation state (pending clarification, edit target). Validated with zod on read.
+  state      Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  shop     Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([shopId])
+}
+
+model Customer {
+  id             String   @id @default(cuid())
+  shopId         String
+  name           String
+  // Lower-cased, trimmed name used for matching "Abebe" == "abebe".
+  nameKey        String
+  phone          String?
+  telegramChatId BigInt?
+  createdAt      DateTime @default(now())
+
+  shop          Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  transactions  Transaction[]
+  debts         Debt[]
+  telegramUsers TelegramUser[]
+
+  @@unique([shopId, nameKey])
+}
+
+model Product {
+  id           String   @id @default(cuid())
+  shopId       String
+  name         String
+  nameKey      String
+  unit         String?
+  priceMinor   Int?
+  stockQty     Int      @default(0)
+  reorderLevel Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  shop      Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  lineItems LineItem[]
+
+  @@unique([shopId, nameKey])
+}
+
+/// An entry is a draft until confirmedAt is set. Only confirmed rows count in the ledger.
+model Transaction {
+  id              String          @id @default(cuid())
+  shopId          String
+  type            TransactionType
+  amountMinor     Int
+  customerId      String?
+  description     String?
+  source          EntrySource     @default(TEXT)
+  occurredAt      DateTime        @default(now())
+  confirmedAt     DateTime?
+  cancelledAt     DateTime?
+  // Draft-only data: due date for credit sales, the Telegram message showing the draft.
+  dueDate         DateTime?
+  draftChatId     BigInt?
+  draftMessageId  Int?
+  // Customer orders: who placed it (notified when the owner decides).
+  orderedByChatId BigInt?
+  createdAt       DateTime        @default(now())
+
+  shop      Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer  Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  lineItems LineItem[]
+  debt      Debt?
+
+  @@index([shopId, confirmedAt])
+  @@index([shopId, type, occurredAt])
+}
+
+model LineItem {
+  id             String  @id @default(cuid())
+  shopId         String
+  transactionId  String
+  productId      String?
+  description    String
+  quantity       Int
+  unitPriceMinor Int?
+  totalMinor     Int
+
+  shop        Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  product     Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([transactionId])
+}
+
+model Debt {
+  id            String     @id @default(cuid())
+  shopId        String
+  transactionId String     @unique
+  customerId    String
+  originalMinor Int
+  balanceMinor  Int
+  dueDate       DateTime?
+  status        DebtStatus @default(OPEN)
+  paidAt        DateTime?
+  createdAt     DateTime   @default(now())
+
+  shop        Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  customer    Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  reminders   Reminder[]
+
+  @@index([shopId, status, dueDate])
+}
+
+model Reminder {
+  id        String         @id @default(cuid())
+  shopId    String
+  debtId    String
+  sendAt    DateTime
+  status    ReminderStatus
+  createdAt DateTime       @default(now())
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  debt Debt @relation(fields: [debtId], references: [id], onDelete: Cascade)
+
+  @@index([debtId])
+}
+
+/// The only place raw user input is kept. Also de-duplicates Telegram updates.
+model MessageLog {
+  id               String           @id @default(cuid())
+  shopId           String?
+  direction        MessageDirection
+  telegramUpdateId BigInt?          @unique
+  telegramUserId   BigInt?
+  kind             String
+  rawInput         String?
+  processedAt      DateTime?
+  createdAt        DateTime         @default(now())
+
+  shop Shop? @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([telegramUserId, createdAt])
+  @@index([shopId, createdAt])
+}
+
+/// Daily Gemini call counter per shop, used for the spending cap.
+model AiUsage {
+  id           String @id @default(cuid())
+  shopId       String
+  day          String // YYYY-MM-DD (UTC)
+  calls        Int    @default(0)
+  inputTokens  Int    @default(0)
+  outputTokens Int    @default(0)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, day])
+}
+
+/// One-time dashboard login links sent through the bot. Only a hash is stored.
+model LoginToken {
+  id        String    @id @default(cuid())
+  shopId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
