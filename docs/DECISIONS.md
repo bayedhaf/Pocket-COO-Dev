@@ -134,3 +134,19 @@ simplest option, record it, continue".
     Referer headers.
 39. **Webhook registration** is a script (`pnpm telegram:webhook --env-file .env.<env>`) rather
     than a deploy hook, so it is never run by accident; it refuses non-HTTPS URLs.
+
+## Findings from the first live Gemini run (2026-12-02)
+
+40. **Request shape:** the stable `v1` Interactions API only accepts content parts inside a
+    `user_input` step (`input: [{ type: "user_input", content: [...] }]`); bare `{ type: "text" }`
+    parts are `v1beta`-only, even though the docs' examples use them.
+41. **Slim response schema:** `gemini-3.5-flash-lite` rejected the full JSON schema ("too many
+    states"). Length, range, item-count and pattern keywords are now stripped from the schema
+    sent to Gemini; zod still enforces all of them on the response.
+42. **Model:** `gemini-2.5-flash` is closed to new API users. Local `.env` uses
+    `gemini-3.5-flash-lite` (stable) for both models; `gemini-4-hydrogen` returned
+    "high demand" (503) during testing but is a valid choice for `GEMINI_MODEL`.
+43. **Eval pacing:** the runner defaults to one request every 4.5 s to stay under free-tier
+    requests-per-minute limits (`--concurrency` / `--delay` to go faster on paid tiers).
+44. **Local bot without a tunnel:** `pnpm bot:poll` long-polls `getUpdates` and reuses
+    `handleWebhook`, so local and production code paths are the same.

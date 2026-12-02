@@ -50,8 +50,11 @@ pnpm db:seed                  # optional demo shop
 pnpm dev                      # http://localhost:3000
 ```
 
-To talk to the bot locally, Telegram must reach your machine over HTTPS: run a tunnel (for example
-`cloudflared tunnel --url http://localhost:3000`), put the tunnel URL in `APP_URL`, then
+To talk to the bot locally, run `pnpm bot:poll` next to `pnpm dev`. It long-polls Telegram and
+sends every update through the same webhook handler as production, so no public URL is needed.
+Telegram refuses polling while a webhook is set, so use a separate dev bot (or
+`pnpm telegram:webhook --delete`). To test the real webhook instead, run a tunnel (for example
+`cloudflared tunnel --url http://localhost:3000`), put its URL in `APP_URL`, then
 `pnpm telegram:webhook`.
 
 ## Environment variables

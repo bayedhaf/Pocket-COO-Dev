@@ -3,7 +3,9 @@
  *
  *   pnpm evals                      # all cases
  *   pnpm evals --filter sale        # cases whose id contains "sale"
- *   pnpm evals --concurrency 4
+ *   pnpm evals --concurrency 2 --delay 2000   # paid tiers can go faster
+ *
+ * Defaults (1 at a time, 4.5 s apart) stay under free-tier requests-per-minute limits.
  *
  * Needs GEMINI_API_KEY and GEMINI_MODEL (reads .env). Each case costs one API call.
  * Voice cases use transcripts (the extraction step); receipt cases render the receipt
@@ -61,7 +63,9 @@ async function main() {
   }
   const file = evalFileSchema.parse(JSON.parse(readFileSync("evals/cases.json", "utf8")));
   const filter = arg("filter");
-  const concurrency = Number(arg("concurrency") ?? 3);
+  const concurrency = Number(arg("concurrency") ?? 1);
+  const delayMs = Number(arg("delay") ?? 4500);
+  const pause = () => new Promise((resolve) => setTimeout(resolve, delayMs));
   const cases = file.cases.filter((c) => !filter || c.id.includes(filter));
 
   const ai = new GeminiProvider({
@@ -102,6 +106,7 @@ async function main() {
     Array.from({ length: Math.max(1, concurrency) }, async () => {
       while (next < cases.length) {
         const index = next++;
+        if (index > 0) await pause();
         results[index] = await runCase(cases[index]);
         const { score } = results[index];
         console.log(

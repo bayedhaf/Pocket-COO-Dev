@@ -16,11 +16,38 @@ import {
   type ReplyRequest,
 } from "./schemas";
 
-/** JSON Schema for Gemini structured output, generated from the zod contract. */
+// Constraint keywords Gemini's structured output can reject as "too many states".
+// zod still enforces every one of them when the response is validated.
+const DROPPED_KEYWORDS = new Set([
+  "$schema",
+  "minLength",
+  "maxLength",
+  "minItems",
+  "maxItems",
+  "minimum",
+  "maximum",
+  "exclusiveMinimum",
+  "exclusiveMaximum",
+  "pattern",
+  "format",
+]);
+
+function slimSchema(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(slimSchema);
+  if (!node || typeof node !== "object") return node;
+  return Object.fromEntries(
+    Object.entries(node)
+      .filter(([key]) => !DROPPED_KEYWORDS.has(key))
+      .map(([key, value]) => [key, slimSchema(value)]),
+  );
+}
+
+/**
+ * JSON Schema for Gemini structured output, generated from the zod contract with
+ * length/range/pattern constraints removed (they are checked by zod afterwards).
+ */
 export function jsonSchemaFor(schema: z.ZodType): Record<string, unknown> {
-  const json: Record<string, unknown> = z.toJSONSchema(schema);
-  delete json.$schema;
-  return json;
+  return slimSchema(z.toJSONSchema(schema)) as Record<string, unknown>;
 }
 
 type InputPart =
@@ -62,7 +89,8 @@ export class GeminiProvider implements AiProvider {
       {
         model: params.model,
         system_instruction: params.instruction,
-        input: params.input,
+        // The stable v1 Interactions API takes content parts inside a user_input step.
+        input: [{ type: "user_input", content: params.input }],
         store: false,
         ...(params.schema
           ? {

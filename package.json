@@ -19,7 +19,8 @@
     "db:seed": "prisma db seed",
     "evals": "tsx scripts/run-evals.ts",
     "telegram:webhook": "tsx scripts/set-webhook.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "bot:poll": "tsx scripts/poll-bot.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
