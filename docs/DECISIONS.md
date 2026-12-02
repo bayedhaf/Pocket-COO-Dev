@@ -46,3 +46,48 @@ simplest option, record it, continue".
     (cross-shop work: identifying the sender of a Telegram update, cron fan-out, login tokens).
 13. **One shop per Telegram user.** A Telegram account is the owner of one shop or a customer
     of one shop at a time (opening another shop's customer link switches it).
+
+## Telegram bot
+
+14. **Queueing = Next.js `after()`.** The webhook stores the update (de-duplicated by the unique
+    `telegramUpdateId`), answers 200 and processes the update in `after()`, which Vercel keeps
+    alive with `waitUntil` up to the route's `maxDuration`. No external queue. An update whose
+    processing crashes is reported and the user gets a friendly message, but it is not retried.
+15. **Private chats only.** Messages from groups and channels are ignored.
+16. **Credit sale = sale with a due date.** If the owner says the customer will pay later but
+    gives no date, the bot asks "When will they pay?". A part payment made at the time of sale
+    is stored as a separate PAYMENT draft on the same card and confirmed together, so the
+    schema needed no extra column.
+17. **Payments must match a debt.** A payment for a customer with no open debt, or more than
+    they owe, is refused with a short explanation (no negative balances, no credit notes).
+18. **Stock cannot go negative.** A sale larger than the recorded stock is refused until stock
+    is updated. Products not in the catalog are sold without stock tracking.
+19. **Stock updates** ("received 20", "stock is 40") are not money entries, so they are not
+    Transactions. They are shown with Confirm/Cancel and kept in conversation state until
+    confirmed. Unknown product names create new products on confirm.
+20. **Purchases restock.** An expense whose line items match catalog products adds that
+    quantity to stock (e.g. a supplier receipt).
+21. **Edit** = the next message (text or voice) replaces the draft; the old card is marked
+    "replaced". This avoids a field-by-field editor in chat.
+22. **Customers are created at draft time** (find-or-create by name) so the draft card can show
+    the customer. A customer row with no confirmed entries has no effect on any total.
+23. **Customer mode** uses deep links `t.me/<bot>?start=shop_<publicCode>` (owner gets the link
+    with /customerlink). Customers can only ask prices and place orders at catalog prices; the
+    customer taps "Send order", the owner approves or rejects, and the customer is notified.
+    Approval links the Telegram customer to a Customer record so reminders reach them directly.
+24. **Rate limit:** at most `WEBHOOK_RATE_LIMIT_PER_MINUTE` updates per Telegram user per
+    minute, counted from MessageLog (no Redis). The sender is told once.
+25. **Timezone:** business dates use `APP_TIMEZONE` (default `Africa/Addis_Ababa`). The AI is
+    given today's date and weekday and resolves "Friday" to a date; code validates the date
+    (today..+1 year) before using it.
+
+## AI layer
+
+26. **Daily spending cap = calls per shop per day** (`AI_DAILY_CALL_CAP`, overridable per shop
+    in Settings). Token counts are logged per call; `AiUsage` token columns are reserved for a
+    future token-based cap.
+27. **Retries:** up to 3 attempts per AI operation with exponential backoff on 408/429/5xx,
+    timeouts, network errors and invalid model output (each attempt has `AI_TIMEOUT_MS`).
+    `writeReply` gets one attempt because it always has a template fallback.
+28. **AI-written replies are checked:** the weekly summary may be phrased by the AI, but it is only
+    used if every computed number appears in it unchanged; otherwise the template is sent.

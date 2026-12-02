@@ -28,7 +28,8 @@ const eslintConfig = defineConfig([
           paths: [
             {
               name: "@/server/db/client",
-              message: "Use scopedDb(shopId) from @/server/db/scoped, or a function in src/server/system.",
+              message:
+                "Use scopedDb(shopId) from @/server/db/scoped, or a function in src/server/system.",
             },
           ],
           patterns: [{ group: ["**/db/client"], message: "Use scopedDb(shopId)." }],
