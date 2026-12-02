@@ -24,3 +24,11 @@ export async function ownerChatIds(shopId: string): Promise<bigint[]> {
   });
   return owners.map((o) => o.chatId);
 }
+
+/** Shops that finished onboarding (cron jobs fan out over these). */
+export async function activeShops(options: { remindersOnly?: boolean } = {}) {
+  return prisma.shop.findMany({
+    where: { onboardingStep: "DONE", ...(options.remindersOnly ? { remindersEnabled: true } : {}) },
+    orderBy: { createdAt: "asc" },
+  });
+}

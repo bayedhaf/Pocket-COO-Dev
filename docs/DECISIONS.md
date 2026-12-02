@@ -96,3 +96,14 @@ simplest option, record it, continue".
     non-receipt). Voice cases test extraction from a transcript; no recordings of real people
     are committed. Receipts are rendered from text to PNG with `sharp` (already a Next.js
     dependency, added as a dev dependency at the same version) so `readReceipt` sees a real image.
+
+## Jobs
+
+30. **Cron times (UTC, Vercel Hobby allows daily jobs):** reminders every day at 06:00 UTC
+    (09:00 in Addis Ababa), weekly report Mondays at 06:00 UTC covering the previous Monday–Sunday.
+    Vercel does not retry failed cron runs, and both jobs are safe to run twice.
+31. **Reminder rules:** a debt is reminded when due or overdue, at most `reminderMaxSends` times
+    (default 3), at least `reminderIntervalDays` apart (default 3, minimum 1). Failed sends are
+    logged as FAILED and retried on the next run. Customers on Telegram get the reminder
+    directly; otherwise the owner gets it plus a ready-to-forward message (the bot can't message
+    people who never opened it).
