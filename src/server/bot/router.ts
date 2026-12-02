@@ -105,7 +105,9 @@ export async function processUpdate(update: TelegramUpdate, deps: BotDeps): Prom
       shopId: shopId ?? undefined,
     });
     if (chatId !== null) {
-      await deps.tg.sendMessage(chatId, messages(language).aiUnavailable).catch(() => undefined);
+      await deps.tg
+        .sendMessage(chatId, messages(language).somethingWentWrong)
+        .catch(() => undefined);
     }
   } finally {
     await markUpdateProcessed(update.update_id, shopId).catch((error: unknown) =>

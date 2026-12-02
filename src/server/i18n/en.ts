@@ -72,6 +72,7 @@ export const en = {
     paidTooMuch: "The amount paid now is more than the total. What was paid?",
   },
   aiUnavailable: "I'm having trouble thinking right now 😅 Please try again in a minute.",
+  somethingWentWrong: "Sorry, something went wrong on my side. Please try again.",
   aiCapReached:
     "You've reached today's AI limit for your shop. Buttons and /commands still work; try again tomorrow.",
   rateLimited: "You're sending messages very fast. Please wait a minute.",

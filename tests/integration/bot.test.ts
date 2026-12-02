@@ -298,6 +298,23 @@ describe("bot", () => {
     expect(capped.tg.last().text).toContain("today's AI limit");
   });
 
+  it("sends the dashboard login link as a button on https and as text on local http", async () => {
+    await bot.onboard(OWNER);
+    await bot.send(OWNER, "/login");
+    const local = bot.tg.last();
+    expect(local.keyboard).toBeUndefined();
+    expect(local.text).toMatch(/http:\/\/localhost:3000\/auth\/magic\?token=[\w-]+$/);
+
+    const hosted = new BotHarness({ appUrl: "https://coo.example.com" });
+    await hosted.send(OWNER, "/login");
+    const card = hosted.tg.last();
+    expect(card.text).not.toContain("https://");
+    const button = card.keyboard?.flat()[0];
+    expect(button && "url" in button && button.url).toMatch(
+      /^https:\/\/coo\.example\.com\/auth\/magic\?token=/,
+    );
+  });
+
   it("deletes all of a shop's data on request", async () => {
     await bot.onboard(OWNER);
     const shop = await shopOf(OWNER);

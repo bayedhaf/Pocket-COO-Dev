@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { redact } from "./logger";
+import { describeError, redact, scrubText } from "./logger";
 
 describe("redact", () => {
   it("drops sensitive keys and phone numbers", () => {
@@ -20,6 +20,21 @@ describe("redact", () => {
       note: "[redacted]",
       detail: "call [redacted] now",
       count: 3,
+    });
+  });
+});
+
+describe("scrubText", () => {
+  it("removes login tokens, query strings and token-like strings from error text", () => {
+    const fakeToken = "FAKEtoken0123456789abcdefghijKLMN";
+    const telegram = `Bad Request: inline keyboard button URL 'http://localhost:3000/auth/magic?token=${fakeToken}' is invalid`;
+    expect(scrubText(telegram)).toBe(
+      "Bad Request: inline keyboard button URL 'http://localhost:3000/auth/magic?[redacted]' is invalid",
+    );
+    expect(scrubText(`secret ${fakeToken} leaked`)).toBe("secret [redacted] leaked");
+    expect(describeError(new Error("call +251 900 000 000"))).toEqual({
+      errorType: "Error",
+      errorDetail: "call [redacted]",
     });
   });
 });

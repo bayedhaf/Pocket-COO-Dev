@@ -11,6 +11,17 @@ const LEVEL_ORDER: Record<Level, number> = { debug: 10, info: 20, warn: 30, erro
 const BLOCKED_KEY =
   /text|name|phone|amount|total|balance|caption|transcript|message|username|note/i;
 const PHONE_PATTERN = /\+?\d[\d\s-]{7,}\d/g;
+// Query strings (login tokens, file paths) and long token-like strings in error messages.
+const QUERY_PATTERN = /\?[^\s'"]+/g;
+const TOKEN_PATTERN = /[A-Za-z0-9_-]{24,}/g;
+
+/** Removes phone numbers, query strings and token-like strings from free text. */
+export function scrubText(text: string): string {
+  return text
+    .replace(QUERY_PATTERN, "?[redacted]")
+    .replace(TOKEN_PATTERN, "[redacted]")
+    .replace(PHONE_PATTERN, "[redacted]");
+}
 
 export function redact(fields: LogFields): LogFields {
   const out: LogFields = {};
@@ -19,7 +30,7 @@ export function redact(fields: LogFields): LogFields {
     if (BLOCKED_KEY.test(key)) {
       out[key] = "[redacted]";
     } else if (typeof value === "string") {
-      out[key] = value.replace(PHONE_PATTERN, "[redacted]").slice(0, 200);
+      out[key] = scrubText(value).slice(0, 200);
     } else {
       out[key] = value;
     }
@@ -52,7 +63,7 @@ export function describeError(error: unknown): LogFields {
   if (error instanceof Error) {
     return {
       errorType: error.name,
-      errorDetail: error.message.replace(PHONE_PATTERN, "[redacted]").slice(0, 300),
+      errorDetail: scrubText(error.message).slice(0, 300),
     };
   }
   return { errorType: typeof error };

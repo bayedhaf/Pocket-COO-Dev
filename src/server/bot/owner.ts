@@ -95,7 +95,16 @@ async function handleOwnerCommand(ctx: BotContext, command: string) {
       return reply(ctx, ctx.t.stateCleared);
     case "login": {
       const url = await createLoginLink(ctx.db, ctx.deps.appUrl, ctx.deps.now());
-      return reply(ctx, ctx.t.loginLink, urlKeyboard(ctx.t.buttons.openDashboard, url));
+      // Telegram only accepts public http(s) URLs in buttons; a local http://localhost
+      // link (development) goes in the message text instead.
+      return url.startsWith("https://")
+        ? reply(ctx, ctx.t.loginLink, urlKeyboard(ctx.t.buttons.openDashboard, url))
+        : reply(
+            ctx,
+            `${ctx.t.loginLink}
+
+${url}`,
+          );
     }
     case "customerlink": {
       if (!ctx.deps.botUsername) return reply(ctx, ctx.t.help);
