@@ -27,4 +27,20 @@ describe("getEnv", () => {
     process.env.GEMINI_MODEL_FAST = "";
     expect(getEnv().GEMINI_MODEL_FAST).toBeUndefined();
   });
+
+  it("rejects local APP_URL values in production", () => {
+    resetEnvCache();
+    process.env = { ...process.env, NODE_ENV: "production", APP_URL: "http://localhost:3000" };
+    expect(() => getEnv()).toThrow(/APP_URL: must use an HTTPS, non-local URL in production/);
+  });
+
+  it("accepts a public HTTPS APP_URL in production", () => {
+    resetEnvCache();
+    process.env = {
+      ...process.env,
+      NODE_ENV: "production",
+      APP_URL: "https://pocket-coo-dev.vercel.app/",
+    };
+    expect(getEnv().APP_URL).toBe("https://pocket-coo-dev.vercel.app/");
+  });
 });
